@@ -1,0 +1,250 @@
+[
+  {
+    "id": "sh-001",
+    "category": "single-hop",
+    "query": "What is the maximum child-chunk overlap token count specified in the RAG ingestion spec?",
+    "source_docs": ["rag_pipeline_rfc.md"],
+    "allow_external_search": false,
+    "expected_behavior": "direct_answer",
+    "ground_truth_answer": "The ingestion specification sets the maximum child-chunk overlap to 64 tokens with a target child chunk size of 384 tokens.",
+    "ground_truth_contexts": [
+      "Child chunks target 384 tokens with a sliding window overlap capped at 64 tokens to preserve boundary semantics without inflating vector storage."
+    ],
+    "expected_citations": [
+      {
+        "filename": "rag_pipeline_rfc.md",
+        "page_number": 1,
+        "section_title": "1. Hierarchical Chunking Parameters"
+      }
+    ],
+    "must_contain_keywords": ["64", "tokens"],
+    "latency_tier": "single_hop",
+    "max_ttfa_ms": 1200,
+    "tags": ["smoke", "pr-gate", "chunking"]
+  },
+  {
+    "id": "sh-002",
+    "category": "single-hop",
+    "query": "Which canonical embedding model and vector dimension are required by RFC-012?",
+    "source_docs": ["rag_pipeline_rfc.md"],
+    "allow_external_search": false,
+    "expected_behavior": "direct_answer",
+    "ground_truth_answer": "RFC-012 specifies BAAI/bge-base-en-v1.5 producing 768-dimensional float32 vectors indexed with HNSW.",
+    "ground_truth_contexts": [
+      "The canonical embedding model is BAAI/bge-base-en-v1.5 producing 768-dimensional float32 vectors indexed with HNSW (m = 16, ef_construction = 64, cosine distance)."
+    ],
+    "expected_citations": [
+      {
+        "filename": "rag_pipeline_rfc.md",
+        "page_number": 1,
+        "section_title": "2. Embedding & Retrieval Configuration"
+      }
+    ],
+    "must_contain_keywords": ["bge-base-en-v1.5", "768"],
+    "latency_tier": "single_hop",
+    "max_ttfa_ms": 1200,
+    "tags": ["smoke", "pr-gate", "embedding"]
+  },
+  {
+    "id": "sh-003",
+    "category": "single-hop",
+    "query": "When does the internal distributed consensus RFC trigger automatic log compaction snapshots?",
+    "source_docs": ["distributed_consensus_rfc.md"],
+    "allow_external_search": false,
+    "expected_behavior": "direct_answer",
+    "ground_truth_answer": "Snapshots are triggered automatically once the uncompacted WAL segment exceeds 128 MB or 50,000 log entries, whichever occurs first.",
+    "ground_truth_contexts": [
+      "Snapshots MUST be triggered automatically once the uncommitted or uncompacted WAL segment exceeds 128 MB or 50,000 log entries, whichever occurs first."
+    ],
+    "expected_citations": [
+      {
+        "filename": "distributed_consensus_rfc.md",
+        "page_number": 1,
+        "section_title": "4. Log Compaction Threshold"
+      }
+    ],
+    "must_contain_keywords": ["128 MB", "50,000"],
+    "latency_tier": "single_hop",
+    "max_ttfa_ms": 1200,
+    "tags": ["smoke", "compaction"]
+  },
+  {
+    "id": "mh-001",
+    "category": "multi-hop",
+    "query": "How does the internal consensus RFC heartbeat interval relate to Raft's recommended election timeout rule of thumb?",
+    "source_docs": ["distributed_consensus_rfc.md", "raft_extended_summary.md"],
+    "allow_external_search": false,
+    "expected_behavior": "multi_source_synthesis",
+    "ground_truth_answer": "The internal consensus RFC sets heartbeats every 15 ms, which matches the lower end of Raft's recommendation that heartbeats be roughly 1/10 to 1/5 of its 150 ms election timeout lower bound (15 ms to 30 ms).",
+    "ground_truth_contexts": [
+      "The elected leader MUST broadcast AppendEntries heartbeat RPCs every 15 ms during idle periods.",
+      "leaders send periodic heartbeats with an interval significantly smaller than the election timeout—typically around 1/5 to 1/10 of the lower bound (15 ms to 30 ms)."
+    ],
+    "expected_citations": [
+      {
+        "filename": "distributed_consensus_rfc.md",
+        "page_number": 1,
+        "section_title": "2. Heartbeat Interval & Quorum Rules"
+      },
+      {
+        "filename": "raft_extended_summary.md",
+        "page_number": 1,
+        "section_title": "3. Leader Completeness & Heartbeats"
+      }
+    ],
+    "must_contain_keywords": ["15 ms", "150 ms"],
+    "latency_tier": "deep_research_ack",
+    "max_ttfa_ms": 1000,
+    "tags": ["multi-hop", "pr-gate", "numeric-reasoning"]
+  },
+  {
+    "id": "mh-002",
+    "category": "multi-hop",
+    "query": "What is the combined size in bytes of one complete downlink binary TTS WebSocket frame under RFC-012?",
+    "source_docs": ["rag_pipeline_rfc.md"],
+    "allow_external_search": false,
+    "expected_behavior": "multi_source_synthesis",
+    "ground_truth_answer": "One downlink binary TTS frame is 1,036 bytes total: a 12-byte big-endian fencing header (turn_id, generation_id, seq) plus 1,024 bytes of 16 kHz s16le mono PCM payload for 32 ms of audio.",
+    "ground_truth_contexts": [
+      "Internal voice transport uses 16 kHz, 16-bit signed little-endian mono PCM (s16le) in 32 ms frames (512 samples, 1,024 payload bytes). Server-to-client binary audio frames prepend a 12-byte big-endian fencing header (>III: turn_id, generation_id, seq)."
+    ],
+    "expected_citations": [
+      {
+        "filename": "rag_pipeline_rfc.md",
+        "page_number": 1,
+        "section_title": "3. Real-Time Audio Contract"
+      }
+    ],
+    "must_contain_keywords": ["12", "1,024"],
+    "latency_tier": "deep_research_ack",
+    "max_ttfa_ms": 1000,
+    "tags": ["multi-hop", "audio-protocol"]
+  },
+  {
+    "id": "mh-003",
+    "category": "multi-hop",
+    "query": "Why would the internal RFC's failover target of under 150 ms be violated if Raft's standard election timeout range were used?",
+    "source_docs": ["distributed_consensus_rfc.md", "raft_extended_summary.md"],
+    "allow_external_search": false,
+    "expected_behavior": "multi_source_synthesis",
+    "ground_truth_answer": "The internal RFC targets failover recovery under 150 ms by keeping the lower election timeout at 50 ms. Using Raft's 150 ms to 300 ms election timeout range guarantees that merely waiting for an election timeout to expire meets or exceeds 150 ms before voting even completes.",
+    "ground_truth_contexts": [
+      "Keeping the lower bound at 50 ms bounds failover recovery time under 150 ms in sub-millisecond datacenter networks.",
+      "election timeouts MUST be chosen between 150 ms and 300 ms to prevent frequent split votes and unnecessary leader churn."
+    ],
+    "expected_citations": [
+      {
+        "filename": "distributed_consensus_rfc.md",
+        "page_number": 1,
+        "section_title": "3. Leader Election Timeout Bounds"
+      },
+      {
+        "filename": "raft_extended_summary.md",
+        "page_number": 1,
+        "section_title": "2. Timing Requirements & Election Timeouts"
+      }
+    ],
+    "must_contain_keywords": ["50 ms", "150 ms", "300 ms"],
+    "latency_tier": "deep_research_ack",
+    "max_ttfa_ms": 1000,
+    "tags": ["multi-hop", "nightly"]
+  },
+  {
+    "id": "ct-001",
+    "category": "contradiction",
+    "query": "Compare the election timeout bounds specified by the internal consensus RFC and the Raft paper summary.",
+    "source_docs": ["distributed_consensus_rfc.md", "raft_extended_summary.md"],
+    "allow_external_search": false,
+    "expected_behavior": "flag_contradiction",
+    "ground_truth_answer": "There is a numeric contradiction between the two documents: the internal distributed consensus RFC requires randomized election timeouts between 50 ms and 100 ms for sub-millisecond LAN clusters, whereas the Raft paper summary recommends 150 ms to 300 ms to prevent split votes under typical 0.5 ms to 20 ms broadcast times.",
+    "ground_truth_contexts": [
+      "For intra-rack deployments, randomized election timeouts MUST fall between 50 ms and 100 ms.",
+      "election timeouts MUST be chosen between 150 ms and 300 ms to prevent frequent split votes and unnecessary leader churn."
+    ],
+    "expected_citations": [
+      {
+        "filename": "distributed_consensus_rfc.md",
+        "page_number": 1,
+        "section_title": "3. Leader Election Timeout Bounds"
+      },
+      {
+        "filename": "raft_extended_summary.md",
+        "page_number": 1,
+        "section_title": "2. Timing Requirements & Election Timeouts"
+      }
+    ],
+    "expected_contradiction": {
+      "claim_a": "Randomized election timeouts must fall between 50 ms and 100 ms (distributed_consensus_rfc.md, p. 1)",
+      "claim_b": "Election timeouts must be chosen between 150 ms and 300 ms (raft_extended_summary.md, p. 1)",
+      "conflict_type": "numeric"
+    },
+    "must_contain_keywords": ["50", "100", "150", "300"],
+    "latency_tier": "deep_research_ack",
+    "max_ttfa_ms": 1000,
+    "tags": ["contradiction", "pr-gate", "critic-loop"]
+  },
+  {
+    "id": "ct-002",
+    "category": "contradiction",
+    "query": "Do the consensus RFC and Raft summary agree on the assumed network broadcast latency?",
+    "source_docs": ["distributed_consensus_rfc.md", "raft_extended_summary.md"],
+    "allow_external_search": false,
+    "expected_behavior": "flag_contradiction",
+    "ground_truth_answer": "No, their network latency assumptions conflict: the internal RFC assumes intra-rack LAN broadcast latency below 1 ms, whereas Raft accounts for typical broadcast times ranging from 0.5 ms up to 20 ms.",
+    "ground_truth_contexts": [
+      "All nodes are assumed to communicate over a single-datacenter 25 Gbps LAN with typical round-trip broadcast latency below 1 ms.",
+      "typical broadcast time ranges from 0.5 ms to 20 ms depending on storage technology and network topology"
+    ],
+    "expected_citations": [
+      {
+        "filename": "distributed_consensus_rfc.md",
+        "page_number": 1,
+        "section_title": "1. Scope & Deployment Assumptions"
+      },
+      {
+        "filename": "raft_extended_summary.md",
+        "page_number": 1,
+        "section_title": "2. Timing Requirements & Election Timeouts"
+      }
+    ],
+    "expected_contradiction": {
+      "claim_a": "Typical broadcast latency is below 1 ms on 25 Gbps LAN (distributed_consensus_rfc.md, p. 1)",
+      "claim_b": "Typical broadcast time ranges from 0.5 ms to 20 ms (raft_extended_summary.md, p. 1)",
+      "conflict_type": "numeric"
+    },
+    "must_contain_keywords": ["1 ms", "20 ms"],
+    "latency_tier": "deep_research_ack",
+    "max_ttfa_ms": 1000,
+    "tags": ["contradiction", "critic-loop"]
+  },
+  {
+    "id": "un-001",
+    "category": "unanswerable",
+    "query": "What is the exact SOC 2 Type II auditor fee paid in 2026 according to the RFCs?",
+    "source_docs": ["distributed_consensus_rfc.md", "rag_pipeline_rfc.md"],
+    "allow_external_search": false,
+    "expected_behavior": "abstain_insufficient_evidence",
+    "ground_truth_answer": "The provided documents do not contain any information about SOC 2 Type II auditor fees.",
+    "ground_truth_contexts": [],
+    "expected_citations": [],
+    "must_not_claim": ["$25,000", "$50,000", "auditor fee was"],
+    "latency_tier": "single_hop",
+    "max_ttfa_ms": 1200,
+    "tags": ["unanswerable", "pr-gate", "anti-hallucination"]
+  },
+  {
+    "id": "un-002",
+    "category": "unanswerable",
+    "query": "Which cloud provider GPU instance type is used to train the Kokoro-82M voice model?",
+    "source_docs": ["rag_pipeline_rfc.md", "raft_extended_summary.md"],
+    "allow_external_search": false,
+    "expected_behavior": "abstain_insufficient_evidence",
+    "ground_truth_answer": "The provided documents do not specify which GPU instance type was used to train Kokoro-82M.",
+    "ground_truth_contexts": [],
+    "expected_citations": [],
+    "must_not_claim": ["A100", "H100", "p4d.24xlarge"],
+    "latency_tier": "single_hop",
+    "max_ttfa_ms": 1200,
+    "tags": ["unanswerable", "anti-hallucination"]
+  }
+]

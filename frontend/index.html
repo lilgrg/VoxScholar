@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxScholar — Voice Research Console</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">V</span>
+      <div>
+        <h1>VoxScholar</h1>
+        <p class="subtitle">Voice-First Research Assistant (doc-pilot-research)</p>
+      </div>
+    </div>
+    <div class="status-group">
+      <span id="connection-badge" class="badge badge-muted">Disconnected</span>
+      <span id="state-badge" class="badge badge-idle">idle</span>
+      <span id="fence-badge" class="fence-readout" title="Active (turn_id, generation_id)">turn 0 · gen 0</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Voice Session</h2>
+        <div class="button-row">
+          <button id="connect-btn" class="btn btn-primary" type="button">Connect</button>
+          <button id="mic-btn" class="btn btn-secondary" type="button" disabled>Start Mic</button>
+          <button id="bargein-btn" class="btn btn-danger" type="button" disabled>Interrupt</button>
+        </div>
+        <div class="audio-meta">
+          <span>Wire format: 16 kHz · s16le · mono · 32 ms</span>
+          <span>Downlink header: 12 B (&gt;III)</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Upload Documents</h2>
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload PDF, DOCX, TXT, or Markdown file">
+          <p>Drag &amp; drop PDF, DOCX, TXT, or MD here</p>
+          <span class="drop-hint">or click to browse · POST /api/v1/documents/ingest</span>
+          <input id="file-input" type="file" accept=".pdf,.docx,.txt,.md,text/markdown,text/plain,application/pdf" multiple hidden />
+        </div>
+        <ul id="upload-list" class="upload-list" aria-live="polite"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Text Fallback</h2>
+        <form id="text-form" class="text-form">
+          <textarea
+            id="text-input"
+            rows="3"
+            placeholder="Ask a research question over your documents..."
+            maxlength="4000"
+          ></textarea>
+          <button id="send-text-btn" class="btn btn-primary" type="submit" disabled>Send Query</button>
+        </form>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <section class="card transcript-panel">
+        <div class="panel-header">
+          <h2>Live Transcript &amp; Spoken Brief</h2>
+          <span id="latency-badge" class="latency-readout">TTFA: —</span>
+        </div>
+        <div id="transcript-log" class="transcript-log" aria-live="polite">
+          <p class="placeholder">Connect and speak or submit a text query to begin.</p>
+        </div>
+      </section>
+
+      <section class="card memo-panel">
+        <div class="panel-header">
+          <h2>Research Memo</h2>
+          <span id="memo-status" class="badge badge-muted">empty</span>
+        </div>
+        <article id="memo-content" class="memo-content markdown-body">
+          <p class="placeholder">Cited Markdown synthesis will appear here.</p>
+        </article>
+        <div class="citations-bar">
+          <h3>Citations</h3>
+          <ul id="citations-list" class="citations-list"></ul>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

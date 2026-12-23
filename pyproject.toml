@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voxscholar"
+version = "0.1.0"
+description = "Voice-first, research-grade AI document assistant (doc-pilot-research)"
+readme = "REQUIREMENTS.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "VoxScholar Team" }]
+dependencies = [
+    "fastapi>=0.111,<1.0",
+    "uvicorn[standard]>=0.30,<1.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.2,<3.0",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27,<1.0",
+    "structlog>=24.1,<26.0",
+    "websockets>=12.0,<15.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2,<9.0",
+    "pytest-asyncio>=0.23,<1.0",
+    "jsonschema>=4.22,<5.0",
+    "ruff>=0.5,<1.0",
+]
+postgres = [
+    "sqlalchemy[asyncio]>=2.0.30,<3.0",
+    "asyncpg>=0.29,<1.0",
+    "pgvector>=0.3.2,<1.0",
+    "alembic>=1.13,<2.0",
+]
+ml = [
+    "docling>=2.0",
+    "sentence-transformers>=3.0",
+    "faster-whisper>=1.0",
+    "silero-vad>=5.1",
+    "kokoro>=0.9",
+    "numpy>=1.26",
+]
+agent = [
+    "langgraph>=0.2",
+    "langchain-core>=0.2",
+    "langgraph-checkpoint-postgres>=2.0",
+]
+observability = [
+    "opentelemetry-api>=1.25",
+    "opentelemetry-sdk>=1.25",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.25",
+    "arize-phoenix-otel>=0.5",
+]
+cloud = [
+    "openai>=1.35",
+    "anthropic>=0.30",
+    "deepgram-sdk>=3.4",
+    "elevenlabs>=1.4",
+    "tavily-python>=0.3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voxscholar"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["voxscholar"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q --strict-markers"
+markers = [
+    "unit: fast isolated unit tests",
+    "contract: schema, protocol, and interface contract tests",
+    "integration: multi-component integration tests",
+    "load: concurrency and latency load tests",
+]

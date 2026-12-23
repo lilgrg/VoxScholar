@@ -1,0 +1,80 @@
+name: voxscholar
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: voxscholar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-voxscholar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voxscholar}
+      POSTGRES_DB: ${POSTGRES_DB:-voxscholar}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voxscholar} -d ${POSTGRES_DB:-voxscholar}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=512MB"
+      - "-c"
+      - "effective_cache_size=1536MB"
+      - "-c"
+      - "maintenance_work_mem=256MB"
+      - "-c"
+      - "max_connections=100"
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.app
+    container_name: voxscholar-app
+    restart: unless-stopped
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      STORAGE_BACKEND: postgres
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-voxscholar}:${POSTGRES_PASSWORD:-voxscholar}@db:5432/${POSTGRES_DB:-voxscholar}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-base-en-v1.5}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-768}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://phoenix:4317
+    ports:
+      - "8000:8000"
+    volumes:
+      - model_cache:/home/voxscholar/.cache
+      - ../evals:/app/evals:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health/live"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: voxscholar-phoenix
+    profiles: ["observability"]
+    restart: unless-stopped
+    ports:
+      - "6006:6006"
+      - "4317:4317"
+    environment:
+      PHOENIX_WORKING_DIR: /data
+    volumes:
+      - phoenix_data:/data
+
+volumes:
+  pgdata:
+  model_cache:
+  phoenix_data:
